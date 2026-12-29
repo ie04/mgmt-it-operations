@@ -1,0 +1,13 @@
+# Deployment — target design
+| Environment | Branch | Domain | Loopback port |
+|---|---|---|---|
+| Production | main | ops.mgmtpros.com | 3010 |
+| Staging | staging | staging.mgmtpros.com | 3020 |
+
+Caddy terminates TLS and provides access control; systemd runs one process per environment. Separate persistent data, uploads and environment configuration. Staging poller disabled and no live credentials. Same VPS is a shared failure domain.
+
+Each /opt/mgmt-ops/{environment} contains releases/, current symlink, shared/.env, shared/data/, shared/uploads/, shared/backups/. Initial deployment: git archive each branch, SCP to VPS, extract into releases/initial, npm ci --omit=dev, test native SQLite, link shared configuration/uploads and current. Never overwrite active releases or real data directories. Subsequent releases use unique commit IDs.
+
+Planned GitHub Actions: branch-specific deployment over SSH, health check, atomic release symlink, systemd restart, rollback to prior release on failure. Code rollback does not automatically reverse database changes. Initial restart is not zero downtime.
+
+Pending: verify installation, configure env and systemd, Caddy authentication, DNS, backup/restore rehearsal, CI/CD and production cutover.
