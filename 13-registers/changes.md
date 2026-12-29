@@ -7,3 +7,4 @@
 | 2026-12-29 | Initial manual drafted | Review pending |
 | 2026-12-29 | Staging health endpoint and configurable listener troubleshooting | Source correction reported; final bind output not recorded |
 | 2026-12-29 | Caddy reverse proxy, temporary authentication and both DNS hostnames | Operational per operator |
+| 2026-12-29 | Temporary Linode connectivity outage: SSH TCP 22 timed out; Lish unavailable despite Running status | Operator reports service restored; underlying cause not independently verified. No firewall or SSH remediation confirmed. Automated deployment setup may resume. |
