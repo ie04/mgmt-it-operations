@@ -1,10 +1,10 @@
 # MGMT API
 
-Status: staging operational, 2026-12-30; IAM acceptance and production cutover pending.
+Status: native employee IAM active in staging and production, verified 2026-12-30. See the [rollout record](../mgmt-ops/production-rollout.md) for live acceptance and remaining work.
 
-Repository: [mgmt-api](https://github.com/ie04/mgmt-api). Fastify, TypeScript, Node 22, pnpm, PostgreSQL 17. Native employee password IAM replaces the earlier external identity design in source; enrollment and login remain to be validated end to end. Keycloak retirement is not confirmed.
+Repository: [mgmt-api](https://github.com/ie04/mgmt-api). Fastify, TypeScript, Node 22, pnpm, PostgreSQL 17. MGMT API owns employee enrollment, passwords, reset and sessions.
 
-## Deployment
+## Staging deployment record — before production cutover
 
 Staging push triggers GitHub-hosted verification (typecheck, PostgreSQL integration tests, build), packaging and direct SCP transfer on the same runner, without GitHub artifact storage. Feature branches and PRs verify only. Main deployment is supported by the staging workflow but production is not provisioned/verified; do not promote until approved. Manual dispatch is subject to GitHub default-branch workflow availability.
 
@@ -12,7 +12,7 @@ Staging root `/opt/mgmt-api/staging`, `current` symlink into `releases/`, servic
 
 Deployment script installs production dependencies, atomically switches current, restarts service (ExecStartPre applies migrations), checks readiness, retains current and previous release on success. Database migrations are not reversed by application rollback. Back up PostgreSQL before schema changes; backup/restore verification remains pending. Failed deployment archives/releases may need inspection and cleanup.
 
-## Verification and troubleshooting
+## Initial staging verification and troubleshooting
 
 Operator confirmed successful workflow and active release `e496d281a039fa2ab1aed3ac1ac5ba9d4db102ea` on 2026-12-30 at 13:43 EST; migration exit 0, systemd active/enabled, readiness HTTP 200. GitHub artifact quota failure resolved by direct transfer. SSH key parsing failure resolved by Base64; authentication failures showed attempts as iyad, corrected by setting/enforcing deploy username. No independent live server access.
 
@@ -23,4 +23,4 @@ curl -fsS http://127.0.0.1:3031/health/ready
 sudo journalctl -u mgmt-api@staging -n 100 --no-pager
 ```
 
-Pending: enrollment/login and role enforcement acceptance, confirm legacy Keycloak dependencies before retirement, production provisioning, backup restore test, confirm correction of pre-existing sudoers mode warning. Do not expose operator database credentials or invitation codes in logs/docs.
+At initial staging deployment, IAM acceptance, legacy provider retirement, production provisioning, a backup restore test, and confirmation of the sudoers mode correction were pending. Do not expose operator database credentials or invitation codes in logs/docs.
