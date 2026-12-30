@@ -11,3 +11,4 @@
 | 2026-12-29 | GitHub Actions automated deployment configuration | Successful per operator; individual branch runs and timings not independently verified |
 | 2026-12-29 | pnpm migration and release retention | Operator reports success; staging source verifies pnpm 12.31.0, native build allowlist, runner cache, production-only install and active + previous cleanup. Main still npm at inspection; live settings and pruning unverified. |
 | 2026-12-29 | pnpm promotion to main and staging; shared dependencies and limited release retention | Operator confirms success on both branches; exact current retention count, sharing mechanism and live run results not independently rechecked. |
+| 2026-12-29 | MGMT Ops working SQLite snapshot and legacy uploads restored to Linode | Restore and validation confirmed by operator; potentially newer office computer data and image completeness unresolved; final cutover and local cleanup not confirmed. |
