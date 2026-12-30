@@ -8,6 +8,7 @@
 - Read-only checks identified production's original MasterBook and staging's separate copy. The seven worksheet headers and event-ID columns were compatible. Staging Phonecheck had advanced device states and its delivered erasure outbox events matched the staging workbook, without duplicate event IDs or duplicate synced erasures in that workbook.
 - Production SQLite passed `quick_check` but still needs reconciliation against the authoritative receiving and erasure records. Existing erasures in MasterBook overlap the production poll set, and several SQLite POs have no row in `PO_Log`. The production outbox was empty. Both production workers remained disabled pending reconciliation and credential isolation.
 - The tracked defaults, dependencies, deployment scripts, and workflows of the two application repositories use native IAM. Keep historical migrations and the tests that check for absence of legacy endpoints and dependencies. Linode cleanup is pending. PostgreSQL inventory, consumer audit, verified backup, and removal require a Linode administrator.
+- The corrected [MGMT API staging release](https://github.com/ie04/mgmt-api/actions/runs/52856684570) and [MGMT Ops staging release](https://github.com/ie04/mgmt-ops/actions/runs/52856684601) passed CI and Linode health checks. The API staging workflow's unused legacy SSH secret was removed; the current deployment credential remains in use. The Caddy helper still requires administrator installation. Application changes were not promoted to production.
 
 ## Finish the rollout
 
