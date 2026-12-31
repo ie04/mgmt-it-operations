@@ -14,6 +14,8 @@
 **Stop** on missing UPS mounting rails, damaged batteries, wrong plug/circuit, an unstable cabinet, obstructed ventilation, or unknown capacity. Do not improvise wiring or daisy-chain UPS units.
 
 ## Gate 1 — mechanical installation
+> **WARNING — Cabinet relocation:** Never wheel the cabinet while any of its four leveling feet contacts the floor. Before moving, use an **18 mm open-end wrench** to raise all four levelers counterclockwise until clear of the floor. After positioning, lower them clockwise until all four firmly contact the floor, and verify level in all directions before installing equipment. Casters are for transport, not long-term support. Follow manufacturer handling and stabilization instructions; do not move a loaded or anchored cabinet without an approved relocation procedure. Source: Tripp Lite enclosure installation manual, p. 7, “Leveling” (operator-supplied photograph, 2026-12-31).
+
 - [ ] Position and level cabinet; protect flooring and establish access at front/rear.
 - [ ] Fit approved support rails; mount heavy UPS units bottom-first, leaving adequate reserve U-space.
 - [ ] Reserve a dedicated camera UPS/power path for NVRs and existing surveillance PoE switch, subject to measured total load and camera recording dependencies.
