@@ -2,6 +2,13 @@
 
 WholeCell remains the retail inventory authority. Phase 2A uses WholeCell reads in a disposable MGMT rehearsal environment. MGMT's shipping labels and packing events are simulations. Phase 2A makes no WholeCell writes, buys no labels, and makes no marketplace fulfillment calls.
 
+## System responsibilities and environment boundaries
+
+- **WholeCell** supplies serialized stock, catalog evidence, order metadata and existing assignments. It stays authoritative for retail availability and commitment.
+- **MGMT API** owns the rehearsal PostgreSQL snapshot, seller SKU reconciliation, reservations, scan-time assignments and test labels. IAM grants `ops.shipping.read` or `ops.shipping.write`. Existing local allocation history remains separate from WholeCell's commitments.
+- **MGMT Ops** provides the Shipping workflow and same-origin bridge to MGMT API. It does not own fulfillment inventory or issue WholeCell requests.
+- **Amazon and ShipStation** retain their existing configuration and production responsibilities. A test pack in Ops has no dispatch or marketplace side effect.
+
 ## API capability assessment
 
 Sources: WholeCell's [API UI](https://api.wholecell.io/index.html) and [OpenAPI contract](https://api.wholecell.io/v1/swagger.yaml); WholeCell's [Amazon](https://help.wholecell.io/en/articles/6869677-syncing-with-amazon), [FIFO Auto-Commit](https://help.wholecell.io/en/articles/9515935-fifo-auto-commit), [commit inventory](https://help.wholecell.io/en/articles/4394057-committing-inventory-to-a-sales-order), [ShipStation import](https://help.wholecell.io/en/articles/5538715-importing-e-commerce-orders-through-shipstation-to-wholecell) and [ShipStation export](https://help.wholecell.io/en/articles/4660001-syncing-with-shipstation-order-export) guides. Documentation reviewed December 31, 2026. Items marked unverified require a WholeCell test account or vendor confirmation; a granted permission alone does not verify behavior.
@@ -44,6 +51,9 @@ WholeCell's [shipment guide](https://help.wholecell.io/en/articles/4397957-addin
    | `WHOLECELL_FBM_ORDERS` | no | Defaults to `{}`. An empty allowlist permits inventory and order evidence sync with no WholeCell orders entering the pick queue. Entries use `{ "<amazon order id>": "<ISO-8601 with offset>" \| null }`; keys must match `NNN-NNNNNNN-NNNNNNN`. |
    | `WHOLECELL_AVAILABLE_STATUSES` | yes | JSON array of exact WholeCell inventory statuses that mean available and sellable |
    | `WHOLECELL_SEED_INVENTORY` | no | Defaults to `true` in rehearsal. Set `false` to collect inventory observations without adding missing local SKU or device identities. Existing local eligibility is preserved either way. |
+   | `WHOLECELL_AUTO_MAP_SKUS` | no | Defaults to `true` when seeding. Creates only missing mappings whose seller SKU, WholeCell variation ID/SKU and current eligible stock agree without conflicts. |
+   | `WHOLECELL_READ_SCOPE` | no | Defaults to `scoped`: shop channel + open-status order queries and sellable-status inventory queries, all paginated. `full` attempts the legacy whole-history read. |
+   | `WHOLECELL_MAX_REREADS` | no | 500 (1–5000); caps exact reads of tracked orders outside the open listing. Exceeding the limit fails the run. |
    | `WHOLECELL_MAX_ORDERS` | no | 5000 (1–20000); the run fails if exceeded, never truncates |
    | `WHOLECELL_MAX_LOOKUPS` | no | 300 (1–2000); the run fails if exceeded, never truncates |
 
@@ -81,6 +91,14 @@ A full-history run failed atomically before publishing a snapshot. A separate bo
 - The existing picking and scan services reserved and assigned one actual WholeCell IMEI to a **synthetic local order**. A repeated scan was rejected; the local shipment had a `TEST-` label and packing succeeded. Replaying the same read payload created no devices or WholeCell orders and kept the existing allocation. Without independently verified Amazon FBM and ship-by evidence, no actual Amazon order was tested through allocation.
 - Non-IMEI serials and WholeCell SKU strings outside the local catalog's accepted format remain reconciliation exclusions. A repeatable account-wide sync needs a measured polling window or a full-read strategy within supported limits. Avoid using partial or filtered snapshots as positive proof for live allocation.
 
+### Scoped sync and Ops browser milestone
+
+The normal rehearsal sync now uses the verified channel/status and inventory-status filters. It follows every page in each requested scope, fails on results outside the requested scope or conflicting duplicate IDs, and re-reads tracked orders by WholeCell ID when they leave the open listing. The stock scope supplies positive evidence for accepted units only. A previously observed device absent from the latest available scope cannot be picked; absence is not treated as proof that the unit was deleted or sold. Before an order can enter demand, separate shipment and filtered assignment reads must clear it.
+
+The final live isolated run returned **39 Amazon candidates, 734 available inventory records, 70 compatible devices, 38 local catalog SKUs, and four new seller SKU mappings**. None of the Amazon candidates entered demand. Four mappings passed the written variation-ID, SKU, one-to-one and eligible-stock checks; a plausible pair that does not pass these checks remains for review.
+
+The actual Ops dashboard displayed the successful sync, candidate/stock counts and empty real-order queue. A synthetic order then reserved two actual WholeCell IMEIs; the browser verified automatic assignment, duplicate-scan rejection, a test-label print handoff (including retry), packing and History. The browser intercepted printing. Physical scanner and printer acceptance and allocation against a genuine Amazon order are still pending.
+
 ## Proposed writeback workflow — approval required
 
 | Step | Operation and verification |
@@ -96,3 +114,10 @@ A full-history run failed atomically before publishing a snapshot. A separate bo
 Persist one operation per allocation version or package and action, with unique business and idempotency keys, a payload fingerprint, foreign identities, actor/timestamps and state (`pending`, `sending`, `verified`, `uncertain`, `conflict`, `failed`). Use leased worker ownership, local transaction boundaries and a monotonic version to prevent duplicate workers or stale updates. Park uncertain writes for read-back; an absent immediate response or stale GET is not permission to resend. Match shipment by order, normalized carrier and tracking and assignment by inventory ID, order and verified line. A manual resolution should retain the conflicting observations and audit trail. Release is a separate versioned operation requiring verified vendor behavior; never delete inventory, lines or an order to simulate release. Keep marketplace acknowledgments separate from WholeCell shipment records.
 
 Before approval, obtain fixture responses for native FBM and FBA, unknown SKUs, multiple lines and quantities, partial shipment, cancellation and partial commitment. In a WholeCell test account verify reassign/release preconditions, FIFO interactions, behavior under contention, duplicate POST handling, side effects on order status/stock/ShipStation, and any marketplace forwarding. A successful read-only diagnostic verifies access, not write semantics.
+
+## Deployment, maintenance and rollback
+
+- **Rehearsal:** Build the matching API and Ops `staging` revisions on a private test stack, apply migrations to a new PostgreSQL database and use a separate Ops SQLite database. Keep receiving pollers, Sheets delivery and marketplace integrations off in that stack. Use the API diagnostic from the allowlisted egress, then enable rehearsal only in the isolated API process. The shared staging deploy does not itself enable rehearsal.
+- **Maintenance:** Review the last-success time, issue counts, page-limit failures and mismatched SKU mapping or assignment evidence. A failed or incomplete read keeps the last successful snapshot for review and may block current picking. Remediate the cause and rerun rather than bypassing the gate. Use a new disposable database for a different WholeCell account.
+- **Rehearsal rollback:** Stop the rehearsal API and Ops or remove `WHOLECELL_REHEARSAL` in the rehearsal environment and restart. Retire the isolated databases, test prints and credential file according to rehearsal data handling. Keep existing production integrations in service.
+- **Proposed production cutover:** Requires authorized Amazon FBM, deadline and remaining-line evidence; verified WholeCell commit/release and concurrency semantics; one shipping and marketplace notification owner; and physical scanner/printer acceptance. Obtain explicit approval before enabling any production writer. If an approved future writer fails, pause its write and dispatch workers, reconcile pending/uncertain operations in WholeCell and the marketplace, and resume through the agreed production owner. Do not replay uncertain writes or roll back by deleting allocation history.
