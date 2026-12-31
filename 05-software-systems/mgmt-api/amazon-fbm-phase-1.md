@@ -43,3 +43,5 @@ The automated browser rehearsal in `mgmt-api/test-e2e/amazon-fbm.mjs` runs throu
 ## Future work
 
 Live Amazon use requires SP-API authorization, an authoritative sales inventory source, physical workstation acceptance, and an approved cutover. Phase 1 has no marketplace or production inventory writes. WholeCell and ShipStation remain in service. Physical locations are optional for Phase 1 and can be added later.
+
+See [Phase 2A — WholeCell bridge](wholecell-phase-2a.md) for the read-only rehearsal and proposed writeback.
