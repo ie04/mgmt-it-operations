@@ -30,7 +30,7 @@ WholeCell's [shipment guide](https://help.wholecell.io/en/articles/4397957-addin
    - Live reads: `pnpm wholecell:diag --live` (first pages of inventories and sales orders; shipments for the first order if its ID is valid). `pnpm wholecell:diag --live --order-id=ID` checks shipments for a specific order.
    - Protected file: `node --env-file=/path/to/rehearsal.env dist/cli/wholecell-diagnostic.js --live`.
    - Output contains counts, booleans and fixed error kinds only. Do not run the diagnostic and a sync against the same account at the same time; the 2 req/s limiter is per process.
-   - **Live validation status:** authenticated account access has not yet been verified because credentials were not configured in the test environment.
+   - **Authentication verified:** the initial `403` was resolved by adding the office egress IP to WholeCell's allowlist. The operator verified authenticated reads of 100 inventory records, 100 sales orders and the first order's shipment collection. The IP, credentials and record contents are not part of the runbook.
 3. Enable `WHOLECELL_REHEARSAL=true` in the isolated API with `NODE_ENV=rehearsal` (`development` and `test` are also accepted; other values, including `production`, reject the flag). Restart after changing the flag. Sync settings are read from the environment on each POST:
 
    | Variable | Required | Default and rule |
@@ -41,7 +41,7 @@ WholeCell's [shipment guide](https://help.wholecell.io/en/articles/4397957-addin
    | `WHOLECELL_SHIPPED_STATUSES` | no | JSON array of exact status names |
    | `WHOLECELL_SKU_FIELD` | no | `ecommerce_sku` (default) or `sku` |
    | `WHOLECELL_SHIP_BY_FIELD` | no | Top-level order property with an ISO-8601 deadline including offset; required if any `WHOLECELL_FBM_ORDERS` deadline is `null` |
-   | `WHOLECELL_FBM_ORDERS` | yes | JSON object `{ "<amazon order id>": "<ISO-8601 with offset>" \| null }`, at least one entry; keys must match `NNN-NNNNNNN-NNNNNNN` |
+   | `WHOLECELL_FBM_ORDERS` | no | Defaults to `{}`. An empty allowlist permits inventory and order evidence sync with no WholeCell orders entering the pick queue. Entries use `{ "<amazon order id>": "<ISO-8601 with offset>" \| null }`; keys must match `NNN-NNNNNNN-NNNNNNN`. |
    | `WHOLECELL_AVAILABLE_STATUSES` | yes | JSON array of exact WholeCell inventory statuses that mean available and sellable |
    | `WHOLECELL_SEED_INVENTORY` | no | Defaults to `true` in rehearsal. Set `false` to collect inventory observations without adding missing local SKU or device identities. Existing local eligibility is preserved either way. |
    | `WHOLECELL_MAX_ORDERS` | no | 5000 (1–20000); the run fails if exceeded, never truncates |
@@ -49,11 +49,29 @@ WholeCell's [shipment guide](https://help.wholecell.io/en/articles/4397957-addin
 
    The open, cancelled and shipped status lists must not overlap. Configuration errors name variables only, never values.
 
-   Set `WHOLECELL_FBM_ORDERS` from independently verified Seller Central FBM order IDs and their ship-by dates. A `null` deadline is permitted only with a verified `WHOLECELL_SHIP_BY_FIELD`. Use `WHOLECELL_SKU_FIELD` only after confirming which remote item field holds the Amazon seller SKU. The FBM allowlist is required because WholeCell also syncs FBA orders and exposes no fulfillment channel.
+   Set `WHOLECELL_FBM_ORDERS` only for independently verified Seller Central FBM order IDs and their ship-by dates. A `null` deadline is permitted only with a verified `WHOLECELL_SHIP_BY_FIELD`. Use `WHOLECELL_SKU_FIELD` only after confirming which remote item field holds the Amazon seller SKU. The allowlist is required for WholeCell orders to enter the queue because WholeCell also syncs FBA orders and does not document a fulfillment channel.
 4. In Ops **Shipping**, use **WholeCell sync → Sync now**. The API status (`GET /v1/amazon-fbm/wholecell/sync`) reports `status`, `lastSuccessAt`, `lastError` and the report. `POST` on the same path starts a background run and returns `409 sync_in_progress` while another attempt holds the lock. Check the last successful sync and **Exceptions**. Resolve unmapped seller SKUs using the existing explicit mapping; rerun after corrections. An already committed WholeCell unit or a discrepant assignment is an exception for reconciliation. The sync never releases an allocation or treats a disappeared remote order as cancelled.
 5. Use the existing picking, scanning and packing flow only as a simulation. Last published observations remain available for review after a failed run. A WholeCell order or device without a current, eligible observation is excluded from actionable simulation demand or supply. The age limit is 30 minutes (`src/wholecell/fulfillment-gates.ts`).
 
    Keep the database and test prints inside the rehearsal workflow; the order and inventory identifiers are real if the configured account contains real data.
+
+## Live validation results — December 31, 2026
+
+An authenticated, GET-only survey followed **60 pages each** of the sales order and inventory listings: 6,000 unique IDs per listing, 100 records per page, and an advancing cursor on every page. Both collections continued beyond the sample. Separately, the Amazon channel/status filters returned 35 `Pending` and 3 `Ready to Pick` orders, all in the requested channel and status.
+
+| Area | What the account returned |
+|---|---|
+| Sales channels | `Amazon`, `BestBuyUsa`, `Backmarket`, `Retail`. Of the sampled orders, 4,744 were Amazon; their `transaction_number` values all matched the Amazon ID format. The observed date window was November 29–December 31. |
+| Sales order statuses | `Shipped` (4,993), `Canceled` (846), `New` (118), `Pending` (35), `Ready to Pick` (8). The last status also appeared on Back Market. These are WholeCell observations, not proof of Amazon's current fulfillment state or permission to pick. |
+| FBM and ship-by | No fulfillment-channel marker or actual ship-by field appeared in the sampled order or item payloads. Open Amazon orders had `Standard`, `SecondDay` or `NextDay` as requested shipping services. Those values indicate speed; they do not establish who fulfills the order or its deadline. |
+| Seller SKU | Treat `ecommerce_sku` as the seller field and `sku` as WholeCell catalog evidence. For the 38 Amazon candidate items, 28 pairs differed, 6 matched, and 4 lacked the internal SKU and usable variation. Do not derive mappings by trimming suffixes or substitute the internal field for the seller field. Candidate pairs can guide an explicit mapping after catalog validation. |
+| Inventory | `Sold` (4,992), `Unavailable` (728), `Available` (262), `Battery Swap` (11), `Repair` (5), `Vendor RMA` (2). `Available` is the observed rehearsal stock status. 5,963 ESNs were 15 digits before IMEI validation; 5,305 rows had a variation SKU. |
+| Inventory associations | Sampled `Sold` inventory had `order_id`; sampled rows in other statuses had explicit `order_id: null`. None of the 38 Amazon candidates had a visible assignment. Empty filtered lookups alone do not verify `sales_order_id` filtering against a known positive case. |
+| Shipments | The shipment collection was readable but empty for all sampled orders, including 15 `Shipped` Amazon orders. A WholeCell `Shipped` status is enough to block demand; an empty shipment collection does not indicate that an order was never shipped. Populated shipment payloads and tracking coverage remain unverified. |
+
+**Queue decision:** WholeCell supplies inventory, existing commitments and candidate-order evidence. It cannot safely populate the pick queue by itself. Until an independent Amazon source supplies merchant fulfillment, actionable status, actual ship-by and remaining line quantities, keep independently confirmed orders as the only input to the queue. An empty `WHOLECELL_FBM_ORDERS` now supports discovery without admitting any WholeCell orders. To remove the hand-entered list later, use verified Seller Central data or the authorized [Amazon Orders API](https://developer-docs.amazon.com/sp-api/docs/orders-api-migration-guide) as evidence, joined by Amazon order ID and cross-checked against WholeCell lines; never use WholeCell status alone.
+
+Amazon's [actionable shipping report](https://developer-docs.amazon.com/sp-api/docs/report-type-values-order) is merchant-fulfilled, but a `promise-date` is not a ship-by deadline. Use the actual latest ship date from an independently verified Amazon source; the Orders API v2026-01-01 calls it `fulfillment.shipByWindow.latestDateTime`.
 
 ## Proposed writeback workflow — approval required
 
@@ -69,4 +87,4 @@ WholeCell's [shipment guide](https://help.wholecell.io/en/articles/4397957-addin
 
 Persist one operation per allocation version or package and action, with unique business and idempotency keys, a payload fingerprint, foreign identities, actor/timestamps and state (`pending`, `sending`, `verified`, `uncertain`, `conflict`, `failed`). Use leased worker ownership, local transaction boundaries and a monotonic version to prevent duplicate workers or stale updates. Park uncertain writes for read-back; an absent immediate response or stale GET is not permission to resend. Match shipment by order, normalized carrier and tracking and assignment by inventory ID, order and verified line. A manual resolution should retain the conflicting observations and audit trail. Release is a separate versioned operation requiring verified vendor behavior; never delete inventory, lines or an order to simulate release. Keep marketplace acknowledgments separate from WholeCell shipment records.
 
-Before approval, obtain fixture responses for native FBM and FBA, unknown SKUs, multiple lines and quantities, partial shipment, cancellation and partial commitment. In a WholeCell test account verify reassign/release preconditions, FIFO interactions, behavior under contention, duplicate POST handling, side effects on order status/stock/ShipStation, and any marketplace forwarding. Validate permissions and header names with the read-only diagnostic (step 2); no authenticated run has been performed.
+Before approval, obtain fixture responses for native FBM and FBA, unknown SKUs, multiple lines and quantities, partial shipment, cancellation and partial commitment. In a WholeCell test account verify reassign/release preconditions, FIFO interactions, behavior under contention, duplicate POST handling, side effects on order status/stock/ShipStation, and any marketplace forwarding. A successful read-only diagnostic verifies access, not write semantics.
