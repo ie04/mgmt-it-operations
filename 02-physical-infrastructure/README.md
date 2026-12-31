@@ -41,3 +41,11 @@ See [network staging and migration](../03-network-infrastructure/migration.md) a
 
 ## Receiving evidence
 - [Cabinet receiving inspection — 2026-12-31](cabinet-receiving.md): three photographs reviewed; cabinet remains palletized, exact model and internal condition pending.
+
+### Received network accessories — 2026-12-31
+
+| Manufacturer | Model | Quantity observed | Specification | Status |
+|---|---|---|---|---|
+| Ubiquiti | UACC-DAC-SFP10-0.5M | 1 | 10G SFP+ DAC, 0.5 m; label date 2026-08-28; made in Vietnam | Boxed, photographed, not installed or tested |
+
+Intended uplink: UDM Pro Max LAN SFP+ port 11 to Pro Max 24 PoE SFP+ port 25, subject to confirming actual hardware and port roles. Verify negotiated 10 Gbps link during commissioning. Two packaging photos reviewed; unique identifiers omitted and original images not published in public GitHub repository.
