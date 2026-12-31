@@ -38,3 +38,6 @@ Maintain a table of U position, model, asset label, orientation, PSU-to-UPS conn
 Monthly: inspect alarms, ventilation, cable strain, cabinet locks and UPS status. Quarterly: reconcile rack elevation and cable map, inspect batteries and perform approved tests. Annually: review capacity, runtime, battery replacement intervals and recovery procedures.
 
 See [network staging and migration](../03-network-infrastructure/migration.md) and [rack commissioning checklist](../12-runbooks/unifi-rack-commissioning.md).
+
+## Receiving evidence
+- [Cabinet receiving inspection — 2026-12-31](cabinet-receiving.md): three photographs reviewed; cabinet remains palletized, exact model and internal condition pending.
