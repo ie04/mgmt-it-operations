@@ -18,3 +18,9 @@
 4. **Linode administrator:** follow the runbook's dependency audit, restricted PostgreSQL backup and isolated restore test, then approve destructive removal separately. Preserve the verified backup and native IAM rollback configuration. The Caddy transition was tested against the live layout and the backup/restore logic against disposable PostgreSQL 17. The live cutover, database backup, and removal are pending administrator action.
 
 **Recovery:** Disable polling first if transitions are wrong; disable Sheets delivery if its target or results are wrong, then restart the affected Ops instance. Keep the outbox for reconciliation. Restarting or restoring SQLite cannot undo remote writes. Retain prior compatible application releases and a native IAM Caddyfile snapshot. Restore a database only after accounting for writes made after the backup.
+
+## Legacy import comparison — verified 2026-12-31 UTC
+
+The supplied legacy export has newer operational activity, but it is not a superset of Linode production. Several records have divergent receiving histories or exist only in production. IT Operations verified a production SQLite and uploads backup, compared files by path and checksum, and rehearsed a production-based, additive candidate with the current Ops build and isolated test IAM. The candidate preserves existing rows, IAM attribution, outbox state, and uploads and adds the unambiguous legacy-only PO and nonconflicting uploads. The detailed reconciliation and backup paths are restricted to the operator.
+
+Status: **In progress.** Neither the live database nor uploads were switched. Obtain the data owner's decision on the divergent POs, freeze writers and take a fresh checked backup during the cutover, and rebuild the candidate if production has changed. Both production workers remain disabled.
