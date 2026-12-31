@@ -1,10 +1,40 @@
 # Physical infrastructure
-Status: Proposed procurement / installation planning.
 
-| Equipment | Proposed model / arrangement |
-|---|---|
-| Cabinet | Tripp Lite/Eaton SR25UB 25U, floor-standing |
-| UPS | OR2200LCDRT2U |
-| Additional UPS | Existing units; dedicated camera power proposed |
+**Status:** Installation preparation in progress; no network rack installation, UPS connections, or power testing independently verified as of 2026-12-31.
 
-Heavy UPS units should be mounted low, following manufacturer load and rail requirements. Verify cabinet depth, power circuits, grounding, ventilation, cable reach, UPS load and runtime. Record serial numbers, rack elevations and cable labels after installation. Existing ceiling cabling may need patch-panel termination or extension by qualified installer.
+## Equipment status
+
+| Item | Current evidence | Remaining verification |
+| --- | --- | --- |
+| Floor-standing server cabinet | Operator reports cabinet delivered (2026-12-31) | Confirm exact manufacturer/model, depth, load rating, included rails, location, grounding and stabilizers |
+| UniFi Dream Machine gateway | Operator reports delivered | Confirm exact model, hardware revision, mounting accessories, asset tag and serial in restricted inventory |
+| UniFi access points | Operator reports delivered | Confirm U7 Pro Max models, quantity, brackets, locations and PoE compatibility |
+| Pro Max 24 PoE switch | Proposed procurement/design | Confirm received before planning adoption and PoE distribution |
+| Existing UPS inventory | UPS units reported available in warehouse | Record model, quantity, battery date, measured condition, power plug/outlet, mounting rails and electrical circuit |
+| Cold-standby gateway/switch | Proposed | Confirm actual procurement and shelf space |
+| Surveillance NVRs and legacy PoE switch | Existing setup reported previously | Confirm exact wiring, mounting, runtime and whether moving them is in scope |
+| Ceiling Ethernet cabling | Existing, enters room above rack | Measure reach, label, map old ports and preserve service loops |
+
+Do not record unknown quantities, serial numbers, IPs, or UPS performance as verified.
+
+## Rack installation standard
+
+1. Position the empty cabinet so ceiling cabling can enter from above without tight bends or tension. Confirm front/rear door access, ventilation and clearances.
+2. Stabilize the floor-standing cabinet using manufacturer-approved leveling feet and anti-tip measures. Verify floor strength and loading.
+3. Inventory all UPS units before mounting. Check for battery swelling, damage, missing rails, expired battery warnings and appropriate receptacles. Have a qualified electrician verify circuit and aggregate loads.
+4. Install the heaviest UPS units on appropriately rated rails near the bottom; **do not assume front rack ears alone support heavy UPS units**. Keep planned surveillance UPS independent from networking UPS.
+5. Install gateway/switch near the upper cable entry; reserve space for patching and future expansion. Cold-standby hardware need not be powered.
+6. Install rack-mounted PDU or safe, compatible power distribution if required; avoid UPS daisy-chaining, improvised power strips, outlet adapters and circuit overloading.
+7. Route data and power cabling separately where practical; label both ends of every cable and record the switch port and destination.
+8. Keep the existing production network and ISP power undisturbed through assembly and staging.
+
+### UPS electrical note
+A previously considered CyberPower **OR2200LCDRT2U** requires a **NEMA 5-20P plug / compatible 20 A receptacle**, is rated **1320 W** and uses **simulated sine-wave output**. Its use has not been confirmed. Check attached equipment PSU compatibility, UPS battery condition and measured load. Runtime must be measured, not inferred from VA rating alone. Source: https://www.cyberpowersystems.com/product/ups/smart-app-lcd/or2200lcdrt2u/
+
+### Rack elevation and asset evidence to record after installation
+Maintain a table of U position, model, asset label, orientation, PSU-to-UPS connection, patch cables, measured load and installation/verification date. Keep sensitive identifiers, exact restricted-access details and secrets in an approved private inventory rather than this public repository.
+
+## Maintenance
+Monthly: inspect alarms, ventilation, cable strain, cabinet locks and UPS status. Quarterly: reconcile rack elevation and cable map, inspect batteries and perform approved tests. Annually: review capacity, runtime, battery replacement intervals and recovery procedures.
+
+See [network staging and migration](../03-network-infrastructure/migration.md) and [rack commissioning checklist](../12-runbooks/unifi-rack-commissioning.md).
