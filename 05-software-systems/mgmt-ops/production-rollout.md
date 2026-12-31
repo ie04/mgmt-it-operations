@@ -24,3 +24,9 @@
 The supplied legacy export has newer operational activity, but it is not a superset of Linode production. Several records have divergent receiving histories or exist only in production. IT Operations verified a production SQLite and uploads backup, compared files by path and checksum, and rehearsed a production-based, additive candidate with the current Ops build and isolated test IAM. The candidate preserves existing rows, IAM attribution, outbox state, and uploads and adds the unambiguous legacy-only PO and nonconflicting uploads. The detailed reconciliation and backup paths are restricted to the operator.
 
 Status: **In progress.** Neither the live database nor uploads were switched. Obtain the data owner's decision on the divergent POs, freeze writers and take a fresh checked backup during the cutover, and rebuild the candidate if production has changed. Both production workers remain disabled.
+
+## Approved additive cutover — verified 2026-12-31 UTC
+
+IT Operations stopped the production writer under the deployment lock and took a fresh SQLite and uploads backup. Backup checksums and frozen data matched the rehearsal baseline. The approved additive candidate went live and retained all existing production records, IAM associations, outbox state, and uploads. Both disputed POs were excluded. Production database integrity, foreign keys, HTTPS enrollment/login/logout, role checks, imported PO access, and attachment content passed. The original database and uploads were retained as a rollback pair.
+
+The post-cutover read-only MasterBook comparison confirmed open PO, status, and erasure discrepancies. The detailed MasterBook comparison, disputed PO evidence, and backup location are restricted to the operator. Both production workers remain disabled pending assessment of the remaining discrepancy set and configuration of production Phonecheck credentials. No spreadsheet backfill was performed.
