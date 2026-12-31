@@ -57,3 +57,11 @@ Intended uplink: UDM Pro Max LAN SFP+ port 11 to Pro Max 24 PoE SFP+ port 25, su
 | Ubiquiti | UDM-Pro-Max | 1 | 1U gateway; label date 2026-08-05; made in Vietnam | Boxed, photographed, not installed or tested |
 
 Intended role: primary gateway and UniFi controller, dual WAN, VLAN routing and firewall, 10G SFP+ LAN uplink via received DAC, dedicated networking UPS. These are planned functions, not commissioned configuration. Two packaging photographs reviewed; unique device identifiers and original images omitted from public repository. Firmware, accessories, physical condition after unpacking and operation remain unverified.
+
+### Received wireless access points — 2026-12-31
+
+| Manufacturer | Model | Quantity observed | Label dates | Status |
+|---|---|---|---|---|
+| Ubiquiti | U7-Pro-Max-US | 2 | 2026-10-10 and 2026-10-13; made in Vietnam | Boxed, photographed, not installed or tested |
+
+Design specifications: Wi-Fi 7, 2.4/5/6 GHz, eight spatial streams per AP, 2.5 GbE uplink, 802.3at PoE+, 25 W maximum per AP (50 W combined, excluding switch overhead). Proposed asset names MGMT-AP-01 (office, switch port 17) and MGMT-AP-02 (warehouse, switch port 18); assignments and mounting locations pending survey and commissioning. Stage adoption and firmware updates before permanent mounting. Verify PoE, link speed, VLAN isolation and radio performance. Two packaging photos reviewed; unique identifiers and provisioning information omitted from public repository. Original images not uploaded.
