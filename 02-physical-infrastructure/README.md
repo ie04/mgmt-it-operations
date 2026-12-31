@@ -19,6 +19,8 @@ Do not record unknown quantities, serial numbers, IPs, or UPS performance as ver
 
 ## Rack installation standard
 
+> **WARNING — Cabinet relocation:** Never wheel the cabinet while any of its four leveling feet contacts the floor. Before moving, use an **18 mm open-end wrench** to raise all four levelers counterclockwise until clear of the floor. After positioning, lower them clockwise until all four firmly contact the floor, and verify level in all directions before installing equipment. Casters are for transport, not long-term support. Follow manufacturer handling and stabilization instructions; do not move a loaded or anchored cabinet without an approved relocation procedure. Source: Tripp Lite enclosure installation manual, p. 7, “Leveling” (operator-supplied photograph, 2026-12-31).
+
 1. Position the empty cabinet so ceiling cabling can enter from above without tight bends or tension. Confirm front/rear door access, ventilation and clearances.
 2. Stabilize the floor-standing cabinet using manufacturer-approved leveling feet and anti-tip measures. Verify floor strength and loading.
 3. Inventory all UPS units before mounting. Check for battery swelling, damage, missing rails, expired battery warnings and appropriate receptacles. Have a qualified electrician verify circuit and aggregate loads.
