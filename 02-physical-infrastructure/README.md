@@ -49,3 +49,11 @@ See [network staging and migration](../03-network-infrastructure/migration.md) a
 | Ubiquiti | UACC-DAC-SFP10-0.5M | 1 | 10G SFP+ DAC, 0.5 m; label date 2026-08-28; made in Vietnam | Boxed, photographed, not installed or tested |
 
 Intended uplink: UDM Pro Max LAN SFP+ port 11 to Pro Max 24 PoE SFP+ port 25, subject to confirming actual hardware and port roles. Verify negotiated 10 Gbps link during commissioning. Two packaging photos reviewed; unique identifiers omitted and original images not published in public GitHub repository.
+
+### Received gateway — 2026-12-31
+
+| Manufacturer | Model | Quantity observed | Specification | Status |
+|---|---|---|---|---|
+| Ubiquiti | UDM-Pro-Max | 1 | 1U gateway; label date 2026-08-05; made in Vietnam | Boxed, photographed, not installed or tested |
+
+Intended role: primary gateway and UniFi controller, dual WAN, VLAN routing and firewall, 10G SFP+ LAN uplink via received DAC, dedicated networking UPS. These are planned functions, not commissioned configuration. Two packaging photographs reviewed; unique device identifiers and original images omitted from public repository. Firmware, accessories, physical condition after unpacking and operation remain unverified.
